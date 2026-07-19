@@ -156,11 +156,16 @@ Content-Type: application/json
 
 *圖 7-2　Custom connector 的 General 設定。Host 不要填入 `https://` 或 `/enterprise`。*
 
-2. 在 **2. Security** 選 OAuth 2.0 和 Azure Active Directory，選 **Use client secret**，填入 MCP Client app 的 Application (client) ID、Secret Value、`organizations` 與圖示所列的 Resource URL、Scope；確認畫面產生的 Redirect URL。
+2. 在 **2. Security** 依下列順序設定：
+   1. 選 **OAuth 2.0** 和 **Azure Active Directory**，然後勾選 **Enable Service Principal support**。
+   2. 在 Secret options 選 **Use client secret**；填入 MCP Client app 的 **Application (client) ID** 與 **Secret Value**。
+   3. Authorization URL 填 `https://login.microsoftonline.com`；**Tenant ID 改填此租戶的 Directory (tenant) ID**，不要填 `organizations`。
+   4. 填入圖示中的 Resource URL、Scope，並保留 **Enable on-behalf-of login = false**。
+   5. 複製頁面底部系統產生的 **Redirect URL**；回到 **Entra ID > App registrations > MCP Client app > Authentication > Web**，完整貼上後按儲存。
 
 ![Custom connector Client Secret 安全性設定](../assets/images/media/MCPEnterPriseCustCon2Security.png)
 
-*圖 7-3　Security 選 **Use client secret**，並以 MCP Client app 的 Client ID 與 Secret Value 完成 OAuth 設定。圖中的 Redirect URL 必須完整登錄到 Entra app 的 Web 平台。*
+*圖 7-3　Security 要勾選 **Enable Service Principal support**、選 **Use client secret**，並以 MCP Client app 的 Client ID 與 Secret Value 完成 OAuth 設定。第 6 欄填租戶的 Directory (tenant) ID；最下方產生的 Redirect URL 必須回填至 Entra app 的 Authentication > Web。*
 
 3. 在 **3. Definition** 保留單一 `InvokeServer` action，Verb 為 POST，Request URL 為 `https://mcp.svc.cloud.microsoft/enterprise`，最後選 **Update connector** 儲存。
 
@@ -170,7 +175,7 @@ Content-Type: application/json
 
 ### 將 Redirect URL 登錄到 Entra
 
-從 MCP Server 或 Custom connector Security 頁複製系統產生的 Redirect URL，回到 MCP Client app 的 **Authentication**，新增 **Web** 平台並貼上完整字串後儲存。
+從 MCP Server 或 Custom connector Security 頁複製系統產生的 Redirect URL，回到 **Entra ID > App registrations > MCP Client app > Authentication**，新增 **Web** 平台並貼上完整字串後儲存。這是連線成功前的必要回填步驟。
 
 ![新增 Web Redirect URI](../assets/images/media/EntraAppSettingWebRedirectURl.png)
 
