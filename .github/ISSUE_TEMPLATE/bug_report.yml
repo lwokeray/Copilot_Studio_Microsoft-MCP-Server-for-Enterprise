@@ -1,0 +1,30 @@
+name: 文件或設定問題
+description: 回報操作步驟、截圖或連結問題（請勿張貼秘密或租戶資料）
+title: "[Bug]: "
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: |
+        請先確認回報內容不包含 Client Secret、Token、租戶 ID、使用者帳號或未遮罩的企業資料。
+  - type: input
+    id: section
+    attributes:
+      label: 受影響章節或圖片
+      placeholder: 例如：docs/client-secret-setup.md，第 7 節
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 實際結果
+      description: 請以去識別化方式描述目前畫面、錯誤或連結問題。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期結果或建議修正
+    validations:
+      required: true
