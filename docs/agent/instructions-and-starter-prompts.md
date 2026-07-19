@@ -92,4 +92,6 @@
 
 官方原始查詢情境請參考 [Microsoft MCP Server for Enterprise sample prompts](https://learn.microsoft.com/en-us/graph/mcp-server/mcp-server-sample-prompts)。
 
+完整目錄請見：[官方情境開場提示詞目錄](official-sample-prompts.md)。
+
 回到：[文件導覽](../README.md)。

@@ -6,8 +6,9 @@
 |---|---|---|
 | 1 | [Entra App 與權限](setup/01-entra-app-and-permissions.md) | 佈建 MCP Server、建立 MCP Client app，以及授與通用 scope 樣板。 |
 | 2 | [Copilot Studio 連線](setup/02-copilot-studio-connection.md) | 設定 MCP Server、Web Redirect URI、Connection 與 MCP tools。 |
-| 3 | [Agent 指示與開場提示詞](agent/instructions-and-starter-prompts.md) | 貼入 Agent 指示，並使用適合此 Agent 的開場提示詞。 |
-| 4 | [疑難排解](troubleshooting/README.md) | 處理 Custom connector 修復、Client ID 與 Redirect URI 問題。 |
+| 3 | [Agent 指示與常用開場提示詞](agent/instructions-and-starter-prompts.md) | 貼入 Agent 指示，並使用常用的開場提示詞。 |
+| 4 | [官方情境開場提示詞目錄](agent/official-sample-prompts.md) | 依官方全部 sample prompt 情境整理的標頭／內容目錄。 |
+| 5 | [疑難排解](troubleshooting/README.md) | 處理 Custom connector 修復、Client ID 與 Redirect URI 問題。 |
 
 ## 重要界線
 
