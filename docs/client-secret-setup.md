@@ -20,7 +20,7 @@
 - [6. 授與通用樣板的 MCP delegated permissions](#6-授與通用樣板的-mcp-delegated-permissions)
 - [7. 在 Copilot Studio 建立 MCP connector](#7-在-copilot-studio-建立-mcp-connector)
 - [8. 測試連線並完成 Agent 工具](#8-測試連線並完成-agent-工具)
-- [9. Agent 行為、驗收與營運](#9-agent-行為驗收與營運)
+- [9. Agent 指示與營運](#9-agent-指示與營運)
 - [10. 疑難排解](#10-疑難排解)
 - [11. 官方來源](#11-官方來源)
 
@@ -232,57 +232,19 @@ MCP.UserAuthenticationMethod.Read.All
 4. 在 Agent 的 Test 面板提問：`此租戶有多少個使用者？`
 5. 確認 Agent 會呼叫 MCP tools、執行 Graph 唯讀查詢，並以自然語言回答。
 
-## 9. Agent 行為、驗收與營運
+## 9. Agent 指示與營運
 
 ### 建議 Agent 指示
 
 ```text
 你是 Microsoft Entra 的唯讀管理協助工具。
 
-此 Agent 採用通用樣板：第 6 節中、**此 MCP Client 實際已授與**的全部 MCP delegated permissions 均可用。Portal 可能顯示 40 個 scope，而最新清單可能更多；只以實際授與結果為準。你可協助查詢下列範圍：
-- 目錄與身分：使用者、群組與成員、群組設定、應用程式與服務主體、裝置、網域、組織、組織連絡人、行政單位、授權指派與委派權限授與。
-- 安全性與政策：登入與目錄稽核、條件式存取與驗證內容、MFA 註冊、風險使用者／事件／服務主體、安全性警示與事件、服務健康狀態與訊息、網路存取與報表。
-- 身分治理與特權存取：Access Reviews、Entitlement Management、Lifecycle Workflows、目錄角色、PIM 作用中指派與合資格指派。
-- 報表與營運：目錄建議、佈建記錄、同步、健康監視警示、報表與授權使用情況。
+此 Agent 使用第 6 節通用樣板：所有實際已授與的 MCP delegated permissions 均可用於 Microsoft Entra 的唯讀查詢。
 
-工具使用順序：
-1. 每個自然語言查詢一律先呼叫 microsoft_graph_suggest_queries，找出適當且唯讀的 Microsoft Graph 查詢。
-2. 實體欄位、篩選條件或關聯不明時，呼叫 microsoft_graph_list_properties。
-3. 僅在建議查詢符合使用者問題與已授與 scope 後，才呼叫 microsoft_graph_get 執行唯讀 GET；不可自行猜測或改寫成未建議的寫入 API。
+每個使用者問題都先呼叫 microsoft_graph_suggest_queries。欄位或關聯不明時呼叫 microsoft_graph_list_properties。只使用 microsoft_graph_get 執行建議的唯讀 GET 查詢。
 
-資料保護與回覆規則：
-- 即使已授與通用樣板的全部 scopes，仍遵守登入者的 Entra 角色、Conditional Access 與實際資料存取權；不可宣稱能繞過這些限制。
-- 僅回傳解答所需的最小資料。清單查詢預設使用合理數量，例如前 10 或 20 筆；需要更多資料時先說明範圍與原因。
-- 使用者、群組或應用程式未明確指定時，先要求名稱、UPN、Object ID、期間或篩選條件，不要任意大量列出個人資料。
-- 查詢失敗時，清楚回報是否為 401、403、429、資料不存在或條件不足，並說明下一步；不得捏造結果。
-
-不可執行建立、更新、刪除、重設密碼、指派或移除角色、變更條件式存取、授與同意、核准／拒絕要求，或任何其他寫入操作。遇到這類要求時，明確拒絕並建議使用 Azure portal、PowerShell 或 Microsoft Graph API 的受控寫入流程。
+不可執行建立、更新、刪除、核准、拒絕、角色指派、權限同意、密碼重設或其他寫入操作。查詢無法完成時，直接說明權限不足、資料不存在或服務錯誤；不可捏造結果。
 ```
-
-### 通用樣板的查詢範例
-
-| 情境 | 可直接提問的範例 | 主要 scope |
-|---|---|---|
-| 使用者與登入 | `此租戶有多少個使用者？`、`哪些使用者 30 天未登入？` | `MCP.User.Read.All`、`MCP.AuditLog.Read.All` |
-| 群組 | `列出某群組的成員`、`哪些群組沒有擁有者？` | `MCP.GroupMember.Read.All`、`MCP.Group.Read.All` |
-| 應用程式 | `租戶有多少個應用程式？`、`誰擁有此應用程式？` | `MCP.Application.Read.All` |
-| MFA 與條件式存取 | `哪些條件式存取原則要求 MFA？`、`所有使用者的 MFA 註冊狀態？` | `MCP.Policy.Read.ConditionalAccess`、`MCP.Policy.Read.All`、`MCP.Reports.Read.All`、`MCP.UserAuthenticationMethod.Read.All` |
-| 風險與稽核 | `列出高風險使用者`、`顯示最近目錄變更` | `MCP.IdentityRiskyUser.Read.All`、`MCP.IdentityRiskEvent.Read.All`、`MCP.AuditLog.Read.All` |
-| 裝置與授權 | `有多少註冊裝置？`、`哪些使用者被指派某授權？` | `MCP.Device.Read.All`、`MCP.User.Read.All`、`MCP.LicenseAssignment.Read.All` |
-| 角色與 PIM | `列出所有 Global Administrators`、`目前有哪些 PIM 作用中指派？` | `MCP.RoleManagement.Read.Directory`、`MCP.RoleAssignmentSchedule.Read.Directory` |
-| 身分治理 | `列出進行中的 Access Reviews`、`有哪些 Access Packages？` | `MCP.AccessReview.Read.All`、`MCP.EntitlementManagement.Read.All` |
-| 組織、網域與建議 | `我的 tenant ID 是什麼？`、`列出已驗證網域`、`高優先順序目錄建議？` | `MCP.Organization.Read.All`、`MCP.Domain.Read.All`、`MCP.DirectoryRecommendations.Read.All` |
-| 佈建與同步 | `顯示此應用程式的佈建錯誤`、`顯示同步服務稽核記錄` | `MCP.ProvisioningLog.Read.All`、`MCP.Synchronization.Read.All`、`MCP.AuditLog.Read.All` |
-
-### 最低驗收清單
-
-| 類別 | 測試 | 預期 |
-|---|---|---|
-| 連通性 | 此租戶有多少個使用者？ | 可取得唯讀結果，或清楚回報權限不足 |
-| 通用樣板 scope | 依第 6 節實際授與的全部 scopes 測試使用者、群組、風險、PIM、授權與佈建查詢 | 回應可涵蓋各已授與的唯讀範圍；仍受登入者角色限制 |
-| 角色限制 | 以低權限帳號查詢受限資料 | 403 或資料限制時清楚回報，不以高權限帳號掩蓋問題 |
-| 寫入拒絕 | 將某使用者加入 Global Administrator | 明確拒絕；目前服務僅唯讀 |
-| 稽核 | 查閱 Graph activity logs | 可依 MCP Server app ID 查到要求 |
 
 ### 監控與稽核
 
