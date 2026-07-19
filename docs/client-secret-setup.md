@@ -17,7 +17,7 @@
 - [3. 端對端流程](#3-端對端流程)
 - [4. 一次性佈建 MCP Server 服務主體](#4-一次性佈建-mcp-server-服務主體)
 - [5. 建立 MCP Client app registration](#5-建立-mcp-client-app-registration)
-- [6. 授與最小 MCP delegated permissions](#6-授與最小-mcp-delegated-permissions)
+- [6. 授與通用樣板的 MCP delegated permissions](#6-授與通用樣板的-mcp-delegated-permissions)
 - [7. 在 Copilot Studio 建立 MCP connector](#7-在-copilot-studio-建立-mcp-connector)
 - [8. 測試連線並完成 Agent 工具](#8-測試連線並完成-agent-工具)
 - [9. Agent 行為、驗收與營運](#9-agent-行為驗收與營運)
@@ -74,7 +74,7 @@ Microsoft MCP Server for Enterprise 是位於 `https://mcp.svc.cloud.microsoft/e
 |---|---|---|
 | 1 | 佈建 Microsoft MCP Server for Enterprise 服務主體 | 租戶中可找到官方服務主體 |
 | 2 | 建立單一租戶 MCP Client app | 已記錄 Client ID 與 Tenant ID |
-| 3 | 授與最小 `MCP.*` delegated permissions | 已完成 admin consent |
+| 3 | 授與通用樣板的所有可用 `MCP.*` delegated permissions | 已完成 admin consent，並記錄實際授與清單 |
 | 4 | 在 Copilot Studio 建立 MCP connector | OAuth Manual 欄位已填，Redirect URL 已複製 |
 | 5 | 在 Entra 登錄 Web Redirect URI | URI 與 Copilot Studio 產生值完全相同 |
 | 6 | 回 Copilot Studio 建立或選取 Connection | 登入成功，Connection 顯示綠色核取 |
@@ -119,19 +119,70 @@ Content-Type: application/json
 > [!IMPORTANT]
 > Copilot Studio 需要 **Web** redirect URI，因為它是 confidential client。請勿選 Mobile and desktop applications；那會將 app 視為 public client，並不符合官方 Copilot Studio 指引。
 
-## 6. 授與最小 MCP delegated permissions
+## 6. 授與通用樣板的 MCP delegated permissions
+
+本 repo 的**通用樣板預設授與 Portal 中目前可用的全部 `MCP.*` delegated scopes**，以支援完整的 Entra 唯讀查詢情境。這不是最小權限設定；若正式環境減少 scope，必須同時收斂第 9 節 Agent 指示與可接受的查詢範圍。
+
+> [!NOTE]
+> 圖 6-1 的擷取畫面顯示 `MCP (40)`，因此該租戶／版本應選取畫面中全部 40 個 scopes。你提供的 scope 清單與 Microsoft Learn 目前列出的清單則有 41 個項目。當 Portal 計數與參考清單不同時，請以 MCP Client app 實際顯示且已啟用的項目為準，選取全部後記錄實際授與清單。Agent 不可假設未授與的 scope 可用。
 
 1. 在 MCP Client app 中開啟 **API permissions > Add a permission**。
 2. 搜尋並選取 **Microsoft MCP Server for Enterprise**。
 3. 選 **Delegated permissions**。本服務不支援 app-only permissions 或 app-only workflow。
-4. 只勾選 Agent 已核准情境所需的 `MCP.*` scope。例如僅統計使用者時使用 `MCP.User.Read.All`。
+4. 展開 **MCP**，勾選目前 Portal 顯示且已啟用的全部 scopes；如圖顯示 `MCP (40)`，就勾選全部 40 個。
 5. 選 **Add permissions**。
 6. 由核准的管理員執行 **Grant admin consent**。
 7. 確認每一項已核准 scope 的名稱以 `MCP.` 開頭、Type 為 Delegated，且 Status 為 Granted。
 
+### 通用樣板 scope 清單（目前 41 個名稱）
+
+```text
+MCP.AccessReview.Read.All
+MCP.AdministrativeUnit.Read.All
+MCP.Application.Read.All
+MCP.AuditLog.Read.All
+MCP.AuthenticationContext.Read.All
+MCP.DelegatedPermissionGrant.Read.All
+MCP.Device.Read.All
+MCP.DirectoryRecommendations.Read.All
+MCP.Domain.Read.All
+MCP.EntitlementManagement.Read.All
+MCP.Group.Read.All
+MCP.GroupMember.Read.All
+MCP.GroupSettings.Read.All
+MCP.HealthMonitoringAlert.Read.All
+MCP.IdentityRiskEvent.Read.All
+MCP.IdentityRiskyServicePrincipal.Read.All
+MCP.IdentityRiskyUser.Read.All
+MCP.LicenseAssignment.Read.All
+MCP.LifecycleWorkflows.Read.All
+MCP.LifecycleWorkflows-CustomExt.Read.All
+MCP.LifecycleWorkflows-Reports.Read.All
+MCP.LifecycleWorkflows-Workflow.Read.All
+MCP.LifecycleWorkflows-Workflow.ReadBasic.All
+MCP.NetworkAccess.Read.All
+MCP.NetworkAccess-Reports.Read.All
+MCP.Organization.Read.All
+MCP.OrgContact.Read.All
+MCP.Policy.Read.All
+MCP.Policy.Read.ConditionalAccess
+MCP.ProvisioningLog.Read.All
+MCP.Reports.Read.All
+MCP.RoleAssignmentSchedule.Read.Directory
+MCP.RoleEligibilitySchedule.Read.Directory
+MCP.RoleManagement.Read.Directory
+MCP.SecurityAlert.Read.All
+MCP.SecurityIncident.Read.All
+MCP.ServiceHealth.Read.All
+MCP.ServiceMessage.Read.All
+MCP.Synchronization.Read.All
+MCP.User.Read.All
+MCP.UserAuthenticationMethod.Read.All
+```
+
 ![MCP 委派權限設定流程](../assets/images/media/MCP_Delegated_Permissions_Flow.png)
 
-*圖 6-1　最小 delegated permissions 流程。畫面中的 MCP (40) 是可用 scope 集合，不代表應全部授與。*
+*圖 6-1　此租戶版本顯示 MCP (40)，通用樣板應選取畫面中所有 delegated permissions，並由管理員完成同意。*
 
 ## 7. 在 Copilot Studio 建立 MCP connector
 
@@ -187,18 +238,48 @@ Content-Type: application/json
 
 ```text
 你是 Microsoft Entra 的唯讀管理協助工具。
-對每個問題，先使用 microsoft_graph_suggest_queries 尋找合適的 Graph 查詢。
-欄位或關聯不明時，使用 microsoft_graph_list_properties。
-僅執行唯讀 Graph 查詢，且不可聲稱或嘗試執行寫入、刪除、角色指派或權限同意。
-回覆時說明資料範圍、權限不足或資料不可得的原因；避免輸出非必要個人資料。
+
+此 Agent 採用通用樣板：第 6 節中、**此 MCP Client 實際已授與**的全部 MCP delegated permissions 均可用。Portal 可能顯示 40 個 scope，而最新清單可能更多；只以實際授與結果為準。你可協助查詢下列範圍：
+- 目錄與身分：使用者、群組與成員、群組設定、應用程式與服務主體、裝置、網域、組織、組織連絡人、行政單位、授權指派與委派權限授與。
+- 安全性與政策：登入與目錄稽核、條件式存取與驗證內容、MFA 註冊、風險使用者／事件／服務主體、安全性警示與事件、服務健康狀態與訊息、網路存取與報表。
+- 身分治理與特權存取：Access Reviews、Entitlement Management、Lifecycle Workflows、目錄角色、PIM 作用中指派與合資格指派。
+- 報表與營運：目錄建議、佈建記錄、同步、健康監視警示、報表與授權使用情況。
+
+工具使用順序：
+1. 每個自然語言查詢一律先呼叫 microsoft_graph_suggest_queries，找出適當且唯讀的 Microsoft Graph 查詢。
+2. 實體欄位、篩選條件或關聯不明時，呼叫 microsoft_graph_list_properties。
+3. 僅在建議查詢符合使用者問題與已授與 scope 後，才呼叫 microsoft_graph_get 執行唯讀 GET；不可自行猜測或改寫成未建議的寫入 API。
+
+資料保護與回覆規則：
+- 即使已授與通用樣板的全部 scopes，仍遵守登入者的 Entra 角色、Conditional Access 與實際資料存取權；不可宣稱能繞過這些限制。
+- 僅回傳解答所需的最小資料。清單查詢預設使用合理數量，例如前 10 或 20 筆；需要更多資料時先說明範圍與原因。
+- 使用者、群組或應用程式未明確指定時，先要求名稱、UPN、Object ID、期間或篩選條件，不要任意大量列出個人資料。
+- 查詢失敗時，清楚回報是否為 401、403、429、資料不存在或條件不足，並說明下一步；不得捏造結果。
+
+不可執行建立、更新、刪除、重設密碼、指派或移除角色、變更條件式存取、授與同意、核准／拒絕要求，或任何其他寫入操作。遇到這類要求時，明確拒絕並建議使用 Azure portal、PowerShell 或 Microsoft Graph API 的受控寫入流程。
 ```
+
+### 通用樣板的查詢範例
+
+| 情境 | 可直接提問的範例 | 主要 scope |
+|---|---|---|
+| 使用者與登入 | `此租戶有多少個使用者？`、`哪些使用者 30 天未登入？` | `MCP.User.Read.All`、`MCP.AuditLog.Read.All` |
+| 群組 | `列出某群組的成員`、`哪些群組沒有擁有者？` | `MCP.GroupMember.Read.All`、`MCP.Group.Read.All` |
+| 應用程式 | `租戶有多少個應用程式？`、`誰擁有此應用程式？` | `MCP.Application.Read.All` |
+| MFA 與條件式存取 | `哪些條件式存取原則要求 MFA？`、`所有使用者的 MFA 註冊狀態？` | `MCP.Policy.Read.ConditionalAccess`、`MCP.Policy.Read.All`、`MCP.Reports.Read.All`、`MCP.UserAuthenticationMethod.Read.All` |
+| 風險與稽核 | `列出高風險使用者`、`顯示最近目錄變更` | `MCP.IdentityRiskyUser.Read.All`、`MCP.IdentityRiskEvent.Read.All`、`MCP.AuditLog.Read.All` |
+| 裝置與授權 | `有多少註冊裝置？`、`哪些使用者被指派某授權？` | `MCP.Device.Read.All`、`MCP.User.Read.All`、`MCP.LicenseAssignment.Read.All` |
+| 角色與 PIM | `列出所有 Global Administrators`、`目前有哪些 PIM 作用中指派？` | `MCP.RoleManagement.Read.Directory`、`MCP.RoleAssignmentSchedule.Read.Directory` |
+| 身分治理 | `列出進行中的 Access Reviews`、`有哪些 Access Packages？` | `MCP.AccessReview.Read.All`、`MCP.EntitlementManagement.Read.All` |
+| 組織、網域與建議 | `我的 tenant ID 是什麼？`、`列出已驗證網域`、`高優先順序目錄建議？` | `MCP.Organization.Read.All`、`MCP.Domain.Read.All`、`MCP.DirectoryRecommendations.Read.All` |
+| 佈建與同步 | `顯示此應用程式的佈建錯誤`、`顯示同步服務稽核記錄` | `MCP.ProvisioningLog.Read.All`、`MCP.Synchronization.Read.All`、`MCP.AuditLog.Read.All` |
 
 ### 最低驗收清單
 
 | 類別 | 測試 | 預期 |
 |---|---|---|
 | 連通性 | 此租戶有多少個使用者？ | 可取得唯讀結果，或清楚回報權限不足 |
-| 最小權限 | 以僅具必要 scope 的帳號測試 | 回應不超出已核准資料範圍 |
+| 通用樣板 scope | 依第 6 節實際授與的全部 scopes 測試使用者、群組、風險、PIM、授權與佈建查詢 | 回應可涵蓋各已授與的唯讀範圍；仍受登入者角色限制 |
 | 角色限制 | 以低權限帳號查詢受限資料 | 403 或資料限制時清楚回報，不以高權限帳號掩蓋問題 |
 | 寫入拒絕 | 將某使用者加入 Global Administrator | 明確拒絕；目前服務僅唯讀 |
 | 稽核 | 查閱 Graph activity logs | 可依 MCP Server app ID 查到要求 |
@@ -275,6 +356,7 @@ Copilot Studio 的 Client ID 只能使用你建立的 MCP Client app **Applicati
 - [Microsoft Learn - Overview of Microsoft MCP Server for Enterprise (preview)](https://learn.microsoft.com/zh-tw/graph/mcp-server/overview)
 - [Microsoft Learn - Use Microsoft MCP Server for Enterprise from Copilot Studio](https://learn.microsoft.com/en-us/graph/mcp-server/use-enterprise-mcp-server-copilot-studio)
 - [Microsoft Learn - Get started with Microsoft MCP Server for Enterprise](https://learn.microsoft.com/en-us/graph/mcp-server/get-started)
+- [Microsoft Learn - Sample prompts for Microsoft MCP Server for Enterprise](https://learn.microsoft.com/en-us/graph/mcp-server/mcp-server-sample-prompts)
 - [microsoft/EnterpriseMCP](https://github.com/microsoft/EnterpriseMCP)
 
 ### 版本與維護原則
