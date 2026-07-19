@@ -1,0 +1,52 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "MCP-Server-for-Enterprise",
+    "description": "A Model Context Protocol (MCP) server that enables AI assistants to securely interact with Microsoft Graph API for enterprise identity and access management operations.",
+    "version": "1.0.0"
+  },
+  "host": "mcp.svc.cloud.microsoft",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [],
+  "produces": [],
+  "paths": {
+    "/enterprise": {
+      "post": {
+        "summary": "MCP-Server-for-Enterprise",
+        "description": "A Model Context Protocol (MCP) server that enables AI assistants to securely interact with Microsoft Graph API for enterprise identity and access management operations.",
+        "operationId": "InvokeServer",
+        "x-ms-agentic-protocol": "mcp-streamable-1.0",
+        "responses": {
+          "200": {
+            "description": "Immediate Response"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {},
+  "parameters": {},
+  "responses": {},
+  "securityDefinitions": {
+    "oauth2-auth": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/authorize",
+      "tokenUrl": "https://login.windows.net/{tenantId}/oauth2/authorize",
+      "scopes": {
+        "api://{mcpServerResourceAppId}/.default": "api://{mcpServerResourceAppId}/.default"
+      }
+    }
+  },
+  "security": [
+    {
+      "oauth2-auth": [
+        "api://{mcpServerResourceAppId}/.default"
+      ]
+    }
+  ],
+  "tags": []
+}

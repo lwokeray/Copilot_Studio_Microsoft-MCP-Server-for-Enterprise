@@ -6,6 +6,16 @@
 
 **這不是正常建置流程。** 只有 MCP Server 無法建置、建立後無法正確使用時，才使用此修復路徑。沿用原本的 MCP Client app、Application (client) ID、Secret Value 與 delegated permissions；不要另建第二組 app。
 
+### 0. 匯入 OpenAPI 範本
+
+1. 下載 [MCP-Server-for-Enterprise Swagger/OpenAPI 範本](../../MCP-Server-for-Enterprise.swagger_new.json)。這是去識別化範本，**不包含** Client ID 或 Client secret。
+2. 在本機檔案中取代兩個值：`{tenantId}` 為此租戶的 Directory (tenant) ID；`{mcpServerResourceAppId}` 為你的 MCP Server resource app ID。不要把已填入租戶值的檔案提交回 repo。
+3. 在 Power Automate 的 **Custom connectors**，選 **New custom connector > Import an OpenAPI file**。
+4. 輸入 Connector name、選取已取代佔位符的 JSON，按 **Import**；匯入完成後按 **Continue**。
+5. 建立後依下列 General、Security、Definition 步驟完成設定；Client ID 與 Secret Value 只在 **Security** 頁填入。
+
+![匯入 Custom connector OpenAPI 檔案](../../assets/images/media/CustomConnector_ImportOpenAPI.png)
+
 ### 1. General
 
 設定 HTTPS、主機 `mcp.svc.cloud.microsoft` 與基底 URL `/`；完整 `/enterprise` 路徑留給 Definition 的 action。
