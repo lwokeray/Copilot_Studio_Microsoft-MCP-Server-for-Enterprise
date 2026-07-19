@@ -1,5 +1,7 @@
 # 疑難排解
 
+<a id="custom-connector-repair"></a>
+
 ## MCP Server 建置錯誤：以 Custom connector 修復
 
 **這不是正常建置流程。** 只有 MCP Server 無法建置、建立後無法正確使用時，才使用此修復路徑。沿用原本的 MCP Client app、Application (client) ID、Secret Value 與 delegated permissions；不要另建第二組 app。
@@ -36,6 +38,8 @@ Host 不要填入 `https://` 或 `/enterprise`。
 Copilot Studio 的 Client ID 只能使用 MCP Client app 的 **Application (client) ID**。不要填官方 MCP Server app ID、Object ID 或 Directory (tenant) ID。
 
 ![Client ID 與其他識別碼的差異](../../assets/images/media/MCPServerClientID排錯說明.png)
+
+<a id="redirect-uri-not-returned"></a>
 
 ## AADSTS50011：Redirect URI 不相符
 

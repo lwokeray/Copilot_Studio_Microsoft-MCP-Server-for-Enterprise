@@ -2,7 +2,26 @@
 
 將下列內容貼入 Copilot Studio Agent 的指示。此版本對應通用 MCP scope 樣板與 Microsoft MCP Server for Enterprise 的唯讀能力。
 
-## Agent 指示
+## 3.1 在 Copilot Studio 貼上內容
+
+### 舊版 Agent 頁面
+
+1. 在概觀頁的 **指示** 區塊選 **編輯**。
+2. 貼上下一節的完整 Agent 指示，按 **儲存**。
+3. 往下捲動到頁面最底的 **建議的提示**，選 **編輯**。
+4. 將本文件的「標頭」填入標題、把「內容」填入提示，按 **儲存**。
+
+### 新版 Agent Builder
+
+1. 在 **Instructions** 編輯區貼上下一節的完整 Agent 指示。
+2. 選右上方 **… > Settings**。
+3. 在 Agent settings 選 **Greeting & prompts**。
+4. 在 **Suggested prompts**，把本文件的「標頭」填入 **Title**、把「內容」填入 **Message**；每一列是一個開場提示詞。
+5. 按右上方 **X** 關閉設定頁，即會儲存開場提示詞。
+
+![Copilot Studio 設定 Agent 指示與開場提示詞](../../assets/images/media/CopilotStudio_AgentInstructionsAndPrompts.png)
+
+## 3.2 Agent 指示
 
 ```text
 # 角色
@@ -70,7 +89,7 @@
 所有改善建議均為分析結果,不代表已執行;本助理不執行任何變更。
 ```
 
-## 使用者開場提示詞
+## 3.3 使用者開場提示詞
 
 以下內容來自 Microsoft 官方 sample prompts 的查詢情境，並改寫成符合上述 Agent 指示的開場提示詞。將「標頭」貼到 Copilot Studio 的 starter title，將「內容」貼到 starter content。
 
